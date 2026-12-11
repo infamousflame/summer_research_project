@@ -1,4 +1,4 @@
-# The Query Model
+# The Deterministic Query Model
 
 This document formalises the deterministic query model. It defines four resource measures (queries, forgets, time and width) and relates query complexity to standard decision-tree complexity.
 
