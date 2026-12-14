@@ -255,7 +255,7 @@ noncomputable def Resource.cost : Resource → Algorithm n → ℕ∞
 /-- `D^res_s(L)(n) = min { D^res(δ) : decides(δ, Lₙ), D^wid(δ) ≤ s } ∈ ℕ ∪ {∞}`,
 with `min ∅ = ∞` (the infimum in `ℕ∞` of an empty family is `⊤`). -/
 noncomputable def Dres (r : Resource) (s : ℕ) (L : Language Bool) (n : ℕ) : ℕ∞ :=
-  ⨅ δ : {δ : Algorithm n // δ.Decides (langSlice L n) ∧ δ.IsBounded s}, r.cost δ.1
+  ⨅ δ : {δ : Algorithm n // δ.Decides (langSlice L n) ∧ δ.IsBounded s}, r.cost δ.val
 
 /-- Width-bounded query complexity `D^qry_s(L)(n)`: the query/width tradeoff curve. -/
 noncomputable def Dqry_s (s : ℕ) (L : Language Bool) (n : ℕ) : ℕ∞ := Dres .qry s L n
@@ -282,7 +282,7 @@ noncomputable def DtimL (L : Language Bool) (n : ℕ) : ℕ∞ := DresFree .tim 
 /-- Width of a language: `D^wid(L)(n) = min { D^wid(δ) : decides(δ, Lₙ) }`
 (valued in `ℕ∞`, so that it is `∞` if no algorithm decides `Lₙ`). -/
 noncomputable def DwidL (L : Language Bool) (n : ℕ) : ℕ∞ :=
-  ⨅ δ : {δ : Algorithm n // δ.Decides (langSlice L n)}, (δ.1.Dwid : ℕ∞)
+  ⨅ δ : {δ : Algorithm n // δ.Decides (langSlice L n)}, (δ.val.Dwid : ℕ∞)
 
 /-! ## Relation to standard query complexity: decision trees -/
 

@@ -37,7 +37,7 @@ theorem dom_update_some (S : State n) (i : Fin n) (b : Bool) :
   simp only [mem_dom, Finset.mem_insert]
   rcases eq_or_ne j i with rfl | h
   · simp
-  · simp [Function.update_apply, h]
+  · simp [h]
 
 theorem dom_update_none (S : State n) (i : Fin n) :
     State.dom (Function.update S i none) = S.dom.erase i := by
@@ -45,28 +45,22 @@ theorem dom_update_none (S : State n) (i : Fin n) :
   simp only [mem_dom, Finset.mem_erase]
   rcases eq_or_ne j i with rfl | h
   · simp
-  · simp [Function.update_apply, h]
+  · simp [h]
 
 theorem size_update_some (S : State n) (i : Fin n) (b : Bool) (hi : i ∉ S.dom) :
     State.size (Function.update S i (some b)) = S.size + 1 := by
   unfold State.size
   rw [dom_update_some]
-  first
-    | exact Finset.card_insert_of_notMem hi
-    | exact Finset.card_insert_of_not_mem hi
+  exact Finset.card_insert_of_notMem hi
 
 theorem size_update_none (S : State n) (i : Fin n) (hi : i ∈ S.dom) :
     State.size (Function.update S i none) + 1 = S.size := by
   unfold State.size
   rw [dom_update_none]
-  first
-    | exact Finset.card_erase_add_one hi
-    | (have h1 := Finset.card_erase_of_mem hi
-       have h2 := Finset.card_pos.mpr ⟨i, hi⟩
-       omega)
+  exact Finset.card_erase_add_one hi
 
 theorem size_le (S : State n) : S.size ≤ n := by
-  show S.dom.card ≤ n
+  change S.dom.card ≤ n
   have h := Finset.card_le_univ S.dom
   simpa using h
 
@@ -121,19 +115,19 @@ theorem consistent_step {x : Input n} {S : State n} {a : Action n}
     State.Consistent x (a.step x S) := by
   cases a with
   | query i =>
-    show State.Consistent x (Function.update S i (some (x i)))
+    change State.Consistent x (Function.update S i (some (x i)))
     intro j hj
     rw [State.dom_update_some, Finset.mem_insert] at hj
     rcases eq_or_ne j i with rfl | hne
     · simp
     · have hj' : j ∈ S.dom := hj.resolve_left hne
-      rw [Function.update_apply, if_neg hne]
+      rw [Function.update_apply, ite_eq_right hne]
       exact hS j hj'
   | forget i =>
-    show State.Consistent x (Function.update S i none)
+    change State.Consistent x (Function.update S i none)
     intro j hj
     rw [State.dom_update_none, Finset.mem_erase] at hj
-    rw [Function.update_apply, if_neg hj.1]
+    rw [Function.update_apply, ite_eq_right hj.1]
     exact hS j hj.2
   | accept => exact hS
   | reject => exact hS
