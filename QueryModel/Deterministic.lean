@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The Deterministic Query Model
@@ -21,6 +23,8 @@ proved yet.
 * `⊥` (non-termination) is `none : Option Bool`; infinite counters live in `ℕ∞`.
 * Resource names follow the markdown: `qry`, `fgt`, `tim`, `wid`.
 -/
+
+@[expose] public section
 
 open scoped ENat
 
