@@ -5,10 +5,84 @@ on:
   pull_request:
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+concurrency:
+  group: ${{ github.workflow }}-throttle
+  cancel-in-progress: false
 
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      should_run: ${{ steps.gate.outputs.should_run }}
+    steps:
+      - name: Check if build ran in the past 24 hours
+        id: gate
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const windowMs = 24 * 60 * 60 * 1000;
+            const since = new Date(Date.now() - windowMs)
+              .toISOString()
+              .replace(/\.\d{3}Z$/, 'Z');
+
+            const { data: currentRun } = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId,
+            });
+
+            const runs = await github.paginate(
+              github.rest.actions.listWorkflowRuns,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: currentRun.workflow_id,
+                created: `>=${since}`,
+                per_page: 100,
+              }
+            );
+
+            let ranRecently = false;
+            for (const run of runs) {
+              if (run.id === context.runId) continue;
+
+              const { data: jobsData } =
+                await github.rest.actions.listJobsForWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                  per_page: 100,
+                });
+
+              const buildJob = jobsData.jobs.find((job) => job.name === 'build');
+              if (!buildJob) continue;
+
+              const didRun =
+                buildJob.conclusion !== 'skipped' &&
+                buildJob.conclusion !== 'cancelled';
+
+              if (didRun) {
+                ranRecently = true;
+                core.info(
+                  `Skipping: build job ran in run ${run.id} (${buildJob.started_at || run.created_at}, status=${buildJob.status}, conclusion=${buildJob.conclusion})`
+                );
+                break;
+              }
+            }
+
+            core.setOutput('should_run', ranRecently ? 'false' : 'true');
+
+  build:
+    needs: check
+    if: |
+      !cancelled() && (
+        github.event_name != 'push' ||
+        needs.check.outputs.should_run == 'true'
+      )
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
