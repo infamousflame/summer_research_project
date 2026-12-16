@@ -1,3 +1,4 @@
 import QueryModel.Deterministic
 import QueryModel.DeterministicProofs
 import QueryModel.Nondeterministic
+import QueryModel.NondeterministicProofs
