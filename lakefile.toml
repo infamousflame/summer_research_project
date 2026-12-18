@@ -24,6 +24,9 @@ name = "SummerResearchProject"
 [[lean_lib]]
 name = "QueryModel"
 
+[[lean_lib]]
+name = "CertificateWidth"
+
 [[lean_exe]]
 name = "summer_research_project"
 root = "Main"
