@@ -367,7 +367,7 @@ theorem certificate_width_conjecture : ∀ L : Language Bool, ∀ n : Nat,
     DwidL L n ≤ cert0 (langSlice L n) + cert1 (langSlice L n) - 1 := by
   intro L n
   by_cases h1 : cert1 (langSlice L n) ≤ 1
- ke env · exact CertificateWidth.width_of_small_cert1 L n h1
+  · exact CertificateWidth.width_of_small_cert1 L n h1
   refine (CertificateWidth.width_le_min_add_one L n).trans ?_
   change ((min (cert0 (langSlice L n)) (cert1 (langSlice L n)) + 1 : ℕ) : ℕ∞) ≤
     ((cert0 (langSlice L n) + cert1 (langSlice L n) - 1 : ℕ) : ℕ∞)
