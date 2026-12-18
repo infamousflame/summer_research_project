@@ -373,4 +373,4 @@ theorem certificate_width_conjecture : ∀ L : Language Bool, ∀ n : Nat,
     ((cert0 (langSlice L n) + cert1 (langSlice L n) - 1 : ℕ) : ℕ∞)
   exact Nat.cast_le.mpr (by omega)
 
--- It took ChatGPT 9 minutes and 22 seconds to prove this.
+-- It took ChatGPT 6.3 Astra 9 minutes and 22 seconds to prove this.
